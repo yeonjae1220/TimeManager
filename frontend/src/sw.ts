@@ -16,6 +16,7 @@ import {
   type SerwistGlobalConfig,
   type RuntimeCaching,
 } from 'serwist'
+import { findClientForTarget, resolveNotificationTarget } from './utils/notificationTarget'
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -159,15 +160,13 @@ self.addEventListener('push', (event) => {
 // 알림 클릭 시 해당 URL로 포커스/이동
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  // 절대 경로 외 값(javascript: 등)은 루트로 대체 — 악성 payload 방어
-  const raw: unknown = event.notification.data?.url
-  const url = typeof raw === 'string' && raw.startsWith('/') ? raw : '/'
+  // 같은 출처 경로 외 값(javascript:·//host 등)은 루트로 대체 — 악성 payload 방어
+  const url = resolveNotificationTarget(event.notification.data?.url, self.location.origin)
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-      for (const client of windowClients) {
-        if (client.url === url && 'focus' in client) return client.focus()
-      }
+      const existing = findClientForTarget(windowClients, url)
+      if (existing) return existing.focus()
       if (self.clients.openWindow) return self.clients.openWindow(url)
     })
   )
