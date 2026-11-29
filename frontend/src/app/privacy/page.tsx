@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { CONTACT_EMAIL } from '../legal'
+
 /**
  * 개인정보처리방침.
  *
@@ -20,16 +22,15 @@ const LAST_UPDATED = '2026-11-29'
  * (PurgeDeletedMembersCommandService 가 실제로 이 기간을 집행한다).
  */
 const DELETION_GRACE_DAYS = 30
-const CONTACT_EMAIL = 'duswokim1220@gmail.com'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'How TimeManager collects, uses, and deletes your data.',
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section style={{ marginTop: 32 }}>
+    <section id={id} style={{ marginTop: 32 }}>
       <h2 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginBottom: 10 }}>{title}</h2>
       <div style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--text-2)' }}>{children}</div>
     </section>
@@ -108,7 +109,7 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <Section title="5. Retention and deletion · 보관 기간과 삭제">
+      <Section id="deletion" title="5. Retention and deletion · 보관 기간과 삭제">
         <p>
           Your data is kept while your account exists. You can delete your account at any time from
           Profile → Delete account.<br />
@@ -160,7 +161,7 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <Section title="8. Contact · 문의">
+      <Section id="contact" title="8. Contact · 문의">
         <p>
           Questions or deletion requests: <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: 'var(--accent)' }}>{CONTACT_EMAIL}</a>
           <br />

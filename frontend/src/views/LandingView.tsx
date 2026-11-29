@@ -144,6 +144,9 @@ export default function LandingView() {
           <a href="/privacy" className="mono" style={{ fontSize: 10, color: 'var(--text-3)', textDecoration: 'none' }}>
             {t('common.privacyPolicy')}
           </a>
+          <a href="/support" className="mono" style={{ fontSize: 10, color: 'var(--text-3)', textDecoration: 'none' }}>
+            {t('common.support')}
+          </a>
         </footer>
       </main>
     </div>
