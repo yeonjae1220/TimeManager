@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useLogDate } from '@/hooks/useLogQuery'
 import Link from 'next/link'
 import { logicalDateStringOf } from '@/utils/dayBoundary'
 import { useAsyncData } from '@/hooks/useAsyncData'
@@ -20,7 +21,7 @@ export default function MonthlyTab({ memberId, onDayClick, dayBoundary }: { memb
   // 사용자가 화살표로 옮긴 달. WeeklyTab과 같은 이유로, 논리적 오늘이 정해질
   // 때까지 refDate 전체가 null로 남는다(자정~resetHour 사이엔 기기 달력의
   // "이번 달"이 논리적으로 아직 지난달일 수 있다 — 예: 매월 1일 02:00).
-  const [refDateOverride, setRefDateOverride] = useState<Date | null>(null)
+  const [refDateOverride, setRefDateOverride] = useLogDate('month')
   // WeeklyTab 의 monday 와 같은 이유로 useMemo 가 필수다 — startOfMonth()가 렌더마다
   // 새 Date 를 만들면 loader identity 가 매번 바뀌어 무한 재조회 루프가 된다.
   const refDate = useMemo(
@@ -28,7 +29,7 @@ export default function MonthlyTab({ memberId, onDayClick, dayBoundary }: { memb
     [refDateOverride, logicalToday],
   )
 
-  const load = useMemo(() => (refDate ? () => getSummary(startOfMonth(refDate), endOfMonth(refDate)) : null), [refDate])
+  const load = useMemo(() => (refDate ? () => getSummary(startOfMonth(refDate), endOfMonth(refDate), false) : null), [refDate])
   const { data, loading, failed, reload } = useAsyncData(load)
 
   // Per-day totals for heatmap (batch: one call per day is expensive, so we use per-week calls)
@@ -45,8 +46,9 @@ export default function MonthlyTab({ memberId, onDayClick, dayBoundary }: { memb
   //
   // resetHour를 모르는 동안은 loader 자체를 넘기지 않는다. 짐작한 경계로 칠한
   // 히트맵은 아래 "실패한 주를 빈 칸으로 그리지 않는다"와 같은 부류의 거짓 데이터다.
+  const serverDailyTotals = data?.dailyTotals
   const loadHeatmap = useMemo(() => {
-    if (refDate === null || resetHour === null) return null
+    if (refDate === null || resetHour === null || !data || serverDailyTotals) return null
     return () => {
       const end = endOfMonth(refDate)
       const weeks: Date[] = []
@@ -75,8 +77,9 @@ export default function MonthlyTab({ memberId, onDayClick, dayBoundary }: { memb
         return merged
       })
     }
-  }, [refDate, resetHour, timezone])
-  const { data: dailyTotals } = useAsyncData(loadHeatmap)
+  }, [refDate, resetHour, timezone, data, serverDailyTotals])
+  const { data: fallbackTotals, failed: chartFailed, reload: retryChart } = useAsyncData(loadHeatmap)
+  const dailyTotals = !loading && serverDailyTotals ? new Map(Object.entries(serverDailyTotals)) : fallbackTotals
 
   // 경계를 모르는 동안은 어느 달이 "이번 달"인지도 못 정한다 — 화살표도 히트맵도
   // 가리킬 대상이 없으니 대기 화면만 둔다(DailyTab/WeeklyTab과 동일한 게이팅).
@@ -105,6 +108,7 @@ export default function MonthlyTab({ memberId, onDayClick, dayBoundary }: { memb
 
   return (
     <div>
+      <button onClick={() => setRefDateOverride(null)}>{tr('logs.thisMonth')}</button>
       <NavArrows
         label={monthLabel}
         onPrev={() => setRefDateOverride(new Date(refDate.getFullYear(), refDate.getMonth() - 1, 1))}
@@ -161,6 +165,7 @@ export default function MonthlyTab({ memberId, onDayClick, dayBoundary }: { memb
         </div>
       </div>
 
+      {chartFailed && <LoadError onRetry={retryChart} />}
       {loading && <div className="spinner" style={{ margin: '20px auto' }} />}
       {!loading && data && (
         <>

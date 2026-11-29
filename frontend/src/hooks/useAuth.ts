@@ -39,7 +39,7 @@ export function useAuth() {
 
   async function register(name: string, email: string, password: string) {
     await authApi.register(name, email, password)
-    router.push('/login')
+    router.push('/login?registered=1')
   }
 
   async function googleLogin(code: string, redirectUri: string) {
@@ -49,5 +49,12 @@ export function useAuth() {
     router.push(`/members/${memberId}/today`)
   }
 
-  return { login, logout, register, googleLogin }
+  async function appleLogin(identityToken: string, authorizationCode: string, nonce: string, fullName: string) {
+    const response = await authApi.appleLogin(identityToken, authorizationCode, nonce, fullName)
+    const { accessToken, memberId } = response.data
+    setAuth(accessToken, memberId)
+    router.push(`/members/${memberId}/today`)
+  }
+
+  return { login, logout, register, googleLogin, appleLogin }
 }

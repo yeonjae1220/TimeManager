@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useEffect, useState } from 'react'
 import apiClient from '@/utils/apiClient'
 import { type DailyResetHourState } from '@/hooks/useDailyResetHour'
 import { resolveTodaySummaryDateParam } from '@/views/todayRecordTotal'
@@ -11,6 +11,7 @@ import { useI18n } from '@/i18n/I18nProvider'
 // ────────────────────────────────────────────────────────────
 
 export interface SessionDetail {
+  recordId?: number
   startTime: string
   endTime: string
   durationSeconds: number
@@ -28,6 +29,7 @@ export interface TagSummary {
 export interface SummaryData {
   totalSeconds: number
   tagSummaries: TagSummary[]
+  dailyTotals?: Record<string, number>
 }
 
 /**
@@ -227,10 +229,17 @@ export function LoadError({ onRetry }: { onRetry: () => void }) {
  */
 export function useLogicalToday(dayBoundary: DayBoundary): Date | null {
   const { resetHour, timezone } = dayBoundary
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const update = () => setNow(Date.now())
+    const interval = setInterval(update, 30_000)
+    document.addEventListener('visibilitychange', update)
+    return () => { clearInterval(interval); document.removeEventListener('visibilitychange', update) }
+  }, [])
+  const key = resolveTodaySummaryDateParam(new Date(now), resetHour, timezone)
   return useMemo(() => {
-    const key = resolveTodaySummaryDateParam(new Date(), resetHour, timezone)
     return key ? parseLocalDate(key) : null
-  }, [resetHour, timezone])
+  }, [key])
 }
 
 /**
@@ -244,8 +253,8 @@ export function BoundaryWait({ dayBoundary }: { dayBoundary: DayBoundary }) {
 }
 
 /** 기간 요약 조회. 4개 탭이 같은 엔드포인트를 쓰므로 URL 조립을 한 곳에 둔다. */
-export function getSummary(start: Date, end: Date): Promise<SummaryData> {
+export function getSummary(start: Date, end: Date, includeSessions = true): Promise<SummaryData> {
   return apiClient
-    .get<SummaryData>(`/api/v1/records/summary?startDate=${toLocalDate(start)}&endDate=${toLocalDate(end)}`)
+    .get<SummaryData>(`/api/v1/records/summary?startDate=${toLocalDate(start)}&endDate=${toLocalDate(end)}${includeSessions ? '' : '&includeSessions=false'}`)
     .then((res) => res.data)
 }

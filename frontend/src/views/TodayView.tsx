@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useRunningTimerStore } from '@/store/runningTimerStore'
+import { peekPendingTimerOperations } from '@/utils/timerPersistence'
 import AppShell from '@/components/layout/AppShell'
 import TagPickerModal from '@/components/TagPickerModal'
 import DailyGoalSheet from '@/components/DailyGoalSheet'
@@ -37,6 +39,10 @@ export default function TodayView({ memberId }: { memberId: number }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const { t, language } = useI18n()
+  const activeSession = useRunningTimerStore((s) => s.session)
+  const [clockNow, setClockNow] = useState(() => Date.now())
+  useEffect(() => { if (!activeSession) return; const id = setInterval(() => setClockNow(Date.now()), 1000); return () => clearInterval(id) }, [activeSession])
+  const timerBusy = useRunningTimerStore((s) => s.busy)
   const tagTree = useTagStore((s) => s.tagTree)
   const loadTags = useTagStore((s) => s.loadTags)
   const handleOnline = useTagStore((s) => s.handleOnline)
@@ -74,6 +80,7 @@ export default function TodayView({ memberId }: { memberId: number }) {
   // 이 문제가 안 생긴다.
   const pendingAutoStartRef = useRef<number | null>(null)
   // pendingAutoStartRef가 세팅된 시각 — AUTOSTART_STALE_MS 판단에 쓴다.
+  const lastQueryTag = useRef(searchParams?.get('tagId'))
   const pendingAutoStartRequestedAtRef = useRef(0)
 
   // "오늘"의 경계는 자정이 아니라 이 값(dailyResetHour) — resolveTodaySummaryDateParam 참조.
@@ -174,7 +181,7 @@ export default function TodayView({ memberId }: { memberId: number }) {
     // 포그라운드 복귀 시의 즉시 확인은 ConnectivityWatcher(레이아웃 전역)가 맡는다.
     // 이 화면에만 두면 다른 화면에서 오프라인이 된 뒤 앱을 껐다 켰을 때 복귀 감지가
     // 죽은 채로 남는다.
-    return unsubscribe
+    return () => { unsubscribe(); didAutoLoad.current = false }
     // router·searchParams 는 일부러 뺐다. 둘 다 didAutoLoad 가드 안에서 1회만 읽히는데,
     // deps 에 넣으면 이 effect 안의 router.replace() 가 searchParams 를 바꿔 effect 를
     // 다시 돌린다 — 태그 트리 재조회와 connectivity 재구독이 함께 반복된다(회귀).
@@ -207,6 +214,8 @@ export default function TodayView({ memberId }: { memberId: number }) {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [])
 
+  useEffect(() => { window.addEventListener('records-changed', refreshToday); return () => window.removeEventListener('records-changed', refreshToday) }, [refreshToday])
+
   const selectTag = useCallback(async (tagId: number) => {
     if (!memberId || isSwitching) return
     setIsSwitching(true)
@@ -215,6 +224,14 @@ export default function TodayView({ memberId }: { memberId: number }) {
     addRecentTag(tagId)
     setIsSwitching(false)
   }, [memberId, isSwitching, loadTag, addRecentTag])
+
+  const queryTagId = searchParams?.get('tagId')
+  useEffect(() => {
+    if (queryTagId === lastQueryTag.current) return
+    lastQueryTag.current = queryTagId
+    const id = Number(queryTagId)
+    if (Number.isSafeInteger(id) && id > 0) void selectTag(id)
+  }, [queryTagId, selectTag])
 
   const goToRecords = () => {
     if (!tag) return
@@ -239,7 +256,7 @@ export default function TodayView({ memberId }: { memberId: number }) {
   }, [startStopwatch])
 
   const handlePrimaryAction = useCallback(async () => {
-    if (isSwitching) return
+    if (isSwitching || timerBusy) return
     if (!tag) {
       setShowTagPicker(true)
       return
@@ -261,7 +278,7 @@ export default function TodayView({ memberId }: { memberId: number }) {
       return
     }
     await startTimerFlow()
-  }, [fetchTodayTotal, isSwitching, startTimerFlow, stopStopwatch, sw.isRunning, tag])
+  }, [fetchTodayTotal, isSwitching, timerBusy, startTimerFlow, stopStopwatch, sw.isRunning, tag])
 
   // 태그 탭 "시작" 버튼(?autostart=1)으로 도착했을 때만 발화한다.
   //
@@ -287,13 +304,13 @@ export default function TodayView({ memberId }: { memberId: number }) {
 
   const recentTags = recentTagIds
     .map((id) => findById(id))
-    .filter((t): t is NonNullable<typeof t> => t !== null && t.type !== 'DISCARDED' && t.id !== tag?.id)
+    .filter((t): t is NonNullable<typeof t> => t !== null && t.type !== 'DISCARDED' && !t.children.some((c) => c.type !== 'DISCARDED') && t.id !== tag?.id)
     .slice(0, TODAY_RECENT_TAG_LIMIT)
 
   const timerProgress = sw.dailyGoalTime > 0
     ? Math.min(100, Math.max(0, (sw.dailyTotalTimeCal / sw.dailyGoalTime) * 100))
     : 100
-  const runningDelta = sw.isRunning ? Math.max(0, sw.elapsedTimeCal - sw.elapsedTime) : 0
+  const runningDelta = activeSession ? Math.max(0, Math.floor((clockNow - activeSession.startedAtMs) / 1000)) : sw.isRunning ? Math.max(0, sw.elapsedTimeCal - sw.elapsedTime) : 0
   const todayRecordTotal = computeTodayRecordTotal(todayTotalSeconds, runningDelta, sw.dailyTotalTimeCal)
   const primaryLabel = !tag
     ? t('today.chooseTagCta')
@@ -302,7 +319,7 @@ export default function TodayView({ memberId }: { memberId: number }) {
       : t('today.startCta')
 
   return (
-    <AppShell isRunning={sw.isRunning} onRefresh={refreshToday}>
+    <AppShell selectedTagId={tag?.id} isRunning={sw.isRunning} onRefresh={refreshToday}>
       <div className="page today-page" style={{ position: 'relative' }}>
         <div className="topbar">
           <span className="topbar-brand">timemgr</span>
@@ -312,7 +329,7 @@ export default function TodayView({ memberId }: { memberId: number }) {
         {/* Tag selector */}
         <section style={{ padding: '24px 0 16px' }}>
           <p className="mono" style={{ fontSize: 10, color: 'var(--text-3)', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 12 }}>
-            {t('today.recording')}
+            {t(sw.isRunning ? 'today.recording' : 'today.ready')}
           </p>
           <button
             onClick={() => setShowTagPicker(true)}
@@ -326,6 +343,7 @@ export default function TodayView({ memberId }: { memberId: number }) {
           </button>
         </section>
 
+        {peekPendingTimerOperations().length > 0 && <p role="status">{t('timer.pending')}</p>}
         {/* Timer display */}
         {tag ? (
           <section style={{ textAlign: 'center', padding: '32px 0 24px' }}>
@@ -339,6 +357,7 @@ export default function TodayView({ memberId }: { memberId: number }) {
               type="button"
               onClick={() => setShowGoalSheet(true)}
               aria-label={t('goal.openAria')}
+              title={t('goal.openAria')}
               style={{
                 display: 'block',
                 width: 'min(220px, 58vw)',
@@ -349,6 +368,7 @@ export default function TodayView({ memberId }: { memberId: number }) {
                 cursor: 'pointer',
               }}
             >
+              <span style={{ display: 'block', marginBottom: 8, color: 'var(--text-2)' }}>{t('goal.openAria')}</span>
               <span
                 style={{
                   display: 'block',
@@ -467,16 +487,16 @@ export default function TodayView({ memberId }: { memberId: number }) {
                 maskImage: 'linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%)',
               }}
             >
-              {recentTags.map((t) => (
+              {recentTags.map((recent) => (
                 <button
-                  key={t.id}
-                  onClick={() => selectTag(t.id)}
+                  key={recent.id}
+                  onClick={() => selectTag(recent.id)}
                   disabled={isSwitching}
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: 6,
                     flex: '0 0 auto',
                     maxWidth: 148,
-                    height: 30, padding: '0 12px',
+                    height: 44, padding: '0 12px',
                     background: 'var(--surface-2)',
                     border: '1px solid var(--border)',
                     borderRadius: 'var(--radius)',
@@ -486,8 +506,8 @@ export default function TodayView({ memberId }: { memberId: number }) {
                     opacity: isSwitching ? 0.5 : 1,
                   }}
                 >
-                  <span style={{ width: 5, height: 5, borderRadius: '50%', background: t.state ? 'var(--running)' : 'var(--text-3)', flexShrink: 0 }} />
-                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.name}</span>
+                  <span style={{ width: 5, height: 5, borderRadius: '50%', background: recent.state ? 'var(--running)' : 'var(--text-3)', flexShrink: 0 }} />
+                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{recent.name}</span>
                 </button>
               ))}
             </div>
