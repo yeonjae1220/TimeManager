@@ -74,9 +74,9 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          # frontend/Dockerfile 의 node:20-alpine 과 맞춘다 — 배포하는 것과 다른
+          # frontend/Dockerfile 의 node:24-alpine 과 맞춘다 — 배포하는 것과 다른
           # 런타임에서 통과시키면 검증의 의미가 옅어진다.
-          node-version: '20'
+          node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -122,12 +122,13 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          # ⚠️ frontend-checks 는 20(Dockerfile 런타임)인데 여기만 22 다 — 통일하지 말 것.
-          # Capacitor CLI 8 이 NodeJS >=22.0.0 을 요구해서, 20 이면 cap sync 가
+          # frontend-checks(=Dockerfile 런타임)와 같은 24 지만 이유가 다르다 — 런타임을
+          # 22 아래로 내려도 여기는 내리지 말 것. Capacitor CLI 8 이 NodeJS >=22.0.0 을
+          # 요구해서, 20 이면 cap sync 가
           # `The Capacitor CLI requires NodeJS >=22.0.0` 로 즉시 죽는다(실측).
           # 두 잡이 검증하는 대상이 다르다: frontend-checks 는 "배포되는 런타임에서
           # 도는가", 여기는 "빌드 툴체인이 도는가".
-          node-version: '22'
+          node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
