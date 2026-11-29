@@ -223,6 +223,7 @@ const es: Messages = {
   // 문구는 확인형이다: 다른 기기에서 정지하면 스케줄이 stale 해질 수 있어
   // "실행 중"이라 단언하지 않는다.
   'common.privacyPolicy': 'Política de privacidad',
+  'common.support': 'Soporte',
 
   // daily goal
   'goal.title': 'Objetivo diario',

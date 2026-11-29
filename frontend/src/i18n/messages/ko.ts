@@ -223,6 +223,7 @@ const ko: Messages = {
   // 문구는 확인형이다: 다른 기기에서 정지하면 스케줄이 stale 해질 수 있어
   // "실행 중"이라 단언하지 않는다.
   'common.privacyPolicy': '개인정보처리방침',
+  'common.support': '지원',
 
   // daily goal
   'goal.title': '오늘 목표',
