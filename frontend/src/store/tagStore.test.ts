@@ -13,7 +13,7 @@ vi.mock('@/native/runningSession', async (importOriginal) => ({
 
 import apiClient from '@/utils/apiClient'
 import { syncNativeRunningSession } from '@/native/runningSession'
-import { useTagStore } from './tagStore'
+import { selectTagList, useTagStore } from './tagStore'
 import {
   clearTimerState,
   enqueuePendingTimerOperation,
@@ -61,6 +61,18 @@ describe('tagStore.retryPendingTimerOp — 오프라인 큐 재생 정합성', (
   })
 
   // ── 일반 유스케이스 (온라인/오프라인 정상 흐름) ────────────────────────────
+
+  it('an older replay response must preserve a newer stopped snapshot', async () => {
+    const start = Date.now() - 10000
+    enqueuePendingTimerOperation({ type: 'stop', tagId: 1, latestStartTime: start, latestEndTime: start + 1000, elapsedTime: 1 })
+    let resolve!: (value: unknown) => void
+    post.mockReturnValueOnce(new Promise((r) => { resolve = r }))
+    const replay = useTagStore.getState().retryPendingTimerOp()
+    saveTimerState(activeTimer({ isRunning: false, latestStartTime: start + 2000, latestEndTime: start + 3000, latestStopTimeMs: start + 3000 }))
+    resolve({ data: 1 })
+    await replay
+    expect(peekTimerState()?.latestEndTime).toBe(start + 3000)
+  })
 
   it('[정상·러닝유지] 실행 중 오프라인 start는 재접속 시 재전송되어 running이 유지된다', async () => {
     // 로컬 진실: 여전히 실행 중
@@ -523,5 +535,16 @@ describe('tagStore.createTag — 생성된 태그 id 반환', () => {
     await useTagStore.getState().createTag('운동', 1)
 
     expect(getFn()).toHaveBeenCalled()
+  })
+})
+
+describe('selectTagList — 셀렉터 참조 안정성', () => {
+  // zustand v5 는 셀렉터를 useSyncExternalStore 의 getSnapshot 으로 그대로 쓴다.
+  // 같은 상태에 매번 새 배열을 돌려주면 React 가 "스냅샷이 바뀌었다"며 끝없이
+  // 다시 렌더해 Maximum update depth exceeded(#185)로 화면이 통째로 죽는다.
+  it('[회귀] ROOT 가 없는(빈/조회 실패) 트리에서도 같은 상태엔 같은 참조를 돌려준다', () => {
+    const state = { ...useTagStore.getState(), tagTree: [] }
+    expect(selectTagList(state)).toBe(selectTagList(state))
+    expect(selectTagList(state)).toEqual([])
   })
 })

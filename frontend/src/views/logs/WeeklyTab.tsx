@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useLogDate } from '@/hooks/useLogQuery'
 import Link from 'next/link'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { resolveTodaySummaryDateParam } from '@/views/todayRecordTotal'
@@ -18,7 +19,7 @@ export default function WeeklyTab({ memberId, onDayClick, dayBoundary }: { membe
   // 사용자가 화살표로 옮긴 주. 논리적 오늘이 정해질 때까지 monday 전체가 null로
   // 남는다 — 기기 달력의 "이번 주"를 먼저 보여줬다가 논리적 주로 바뀌면(자정 직후
   // dailyResetHour 이전 방문) 오늘 강조가 그 사이 다른 주로 튄다.
-  const [mondayOverride, setMondayOverride] = useState<Date | null>(null)
+  const [mondayOverride, setMondayOverride] = useLogDate('week')
   // useMemo 가 필수다 — startOfWeek()는 매번 새 Date 를 만들고, 그 값이 아래
   // loader 들의 deps 에 들어 있다. useAsyncData 는 loader identity 가 바뀌면
   // 재조회하도록 설계돼 있으므로(그것이 "날짜가 바뀌면 다시 부른다"의 트리거),
@@ -30,7 +31,7 @@ export default function WeeklyTab({ memberId, onDayClick, dayBoundary }: { membe
     [mondayOverride, logicalToday],
   )
 
-  const load = useMemo(() => (monday ? () => getSummary(monday, addDays(monday, 6)) : null), [monday])
+  const load = useMemo(() => (monday ? () => getSummary(monday, addDays(monday, 6), false) : null), [monday])
   const { data, loading, failed, reload } = useAsyncData(load)
 
   // Fetch per-day data for bar chart
@@ -38,14 +39,19 @@ export default function WeeklyTab({ memberId, onDayClick, dayBoundary }: { membe
   // "그날 기록이 없음" 과 "그날 조회 실패" 가 막대 높이 0 으로 똑같이 보인다.
   // 메인 요약이 성공한 부분 실패 상황에서는 화면 어디에도 단서가 안 남는다.
   // 하나라도 실패하면 차트를 그리지 않는다 — 거짓 0 보다 공백이 정직하다.
+  // Older backends do not return dailyTotals during a rolling update.
+  const serverDailyTotals = data?.dailyTotals
   const loadDailyTotals = useMemo(
-    () => (monday ? () => Promise.all(
+    () => (monday && data && !serverDailyTotals ? () => Promise.all(
       Array.from({ length: 7 }, (_, i) => addDays(monday, i))
         .map((d) => getSummary(d, d).then((s) => s.totalSeconds)),
     ) : null),
-    [monday],
+    [monday, data, serverDailyTotals],
   )
-  const { data: dailyTotals } = useAsyncData(loadDailyTotals)
+  const { data: fallbackTotals, failed: chartFailed, reload: retryChart } = useAsyncData(loadDailyTotals)
+  const dailyTotals = !loading && monday && serverDailyTotals
+    ? Array.from({ length: 7 }, (_, i) => serverDailyTotals[toLocalDate(addDays(monday, i))] ?? 0)
+    : fallbackTotals
 
   // 경계를 모르는 동안은 어느 주가 "이번 주"인지도 못 정한다 — 화살표도 막대도
   // 가리킬 대상이 없으니 대기 화면만 둔다(DailyTab과 동일한 게이팅).
@@ -62,6 +68,7 @@ export default function WeeklyTab({ memberId, onDayClick, dayBoundary }: { membe
 
   return (
     <div>
+      <button onClick={() => setMondayOverride(null)}>{tr('logs.thisWeek')}</button>
       <NavArrows
         label={weekLabel(monday, language)}
         onPrev={() => setMondayOverride(addDays(monday, -7))}
@@ -95,6 +102,7 @@ export default function WeeklyTab({ memberId, onDayClick, dayBoundary }: { membe
         })}
       </div>
 
+      {chartFailed && <LoadError onRetry={retryChart} />}
       {loading && <div className="spinner" style={{ margin: '20px auto' }} />}
       {!loading && data && (
         <>

@@ -1,6 +1,21 @@
 import type { Messages } from './en'
 
 const zh: Messages = {
+  "record.pending": "记录等待同步",
+  "record.reviewRequired": "需要确认",
+  "record.changed": "此记录已在其他设备上更改。请刷新后重新打开。",
+
+  "record.replaceWarning": "以下记录将被删除，请确认后替换。",
+  "record.refreshFailed": "已保存，但刷新失败。请关闭并刷新列表。",
+  "record.saveUncertain": "无法确认保存。请检查连接和记录后重试。",
+  "tags.favorites": "收藏",
+  "tags.search": "搜索标签",
+  "tags.more": "更多操作",
+  "logs.today": "今天",
+  "logs.thisWeek": "本周",
+  "logs.thisMonth": "本月",
+  "timer.pending": "等待同步",
+
   'error.unexpected': '出现了问题。',
   'common.cancel': '取消',
   'common.save': '保存',
@@ -30,7 +45,7 @@ const zh: Messages = {
   'landing.feature2Title': '精准秒表',
   'landing.feature2Desc': '会话、每日和累计时长 — 始终保持最新。',
   'landing.feature3Title': '完整历史',
-  'landing.feature3Desc': '浏览并编辑每条记录。不会丢失任何内容。',
+  'landing.feature3Desc': '浏览和编辑已保存的记录。',
 
   'auth.email': '邮箱',
   'auth.password': '密码',
@@ -42,9 +57,17 @@ const zh: Messages = {
   'login.submit': '登录',
   'login.or': '或',
   'login.google': '使用 Google 继续',
+  'login.apple': '使用 Apple 继续',
+  'login.appleFail': 'Apple 登录失败，请重试。',
   'login.noAccount': '还没有账户？',
   'login.registerLink': '注册',
   'login.errorInvalid': '邮箱或密码不正确。',
+  'login.errorNetwork': "连接失败。请检查网络后重试。",
+  'login.errorRate': "尝试次数过多。请稍后重试。",
+  'login.errorService': "暂时无法登录。请重试。",
+  'register.success': "账号已创建。登录后即可开始记录。",
+  'logs.startDayPolicy': "每个时段均计入开始当天。",
+  'common.loadMore': "加载更多",
 
   'oauth.signingIn': '登录中...',
   'oauth.backToLogin': '返回登录',
@@ -66,12 +89,14 @@ const zh: Messages = {
   'register.pwDigit': '必须包含数字。',
   'register.fail': '注册失败。请重试。',
 
+  "today.ready": "等待开始",
+  "record.saved": "记录已保存。",
   'today.recording': '记录中',
   'today.selectTag': '选择标签',
   'today.elapsed': '已用时',
   'today.wakeLock': '屏幕常亮中',
   'today.wakeLockAria': '屏幕常亮已启用',
-  'today.noTagPrompt': '在上方选择标签即可开始计时',
+  "today.noTagPrompt": "选择标签后，点击开始专注。",
   'today.chooseTagCta': '选择标签',
   'today.startCta': '开始专注',
   'today.stopCta': '停止并保存',
@@ -81,7 +106,9 @@ const zh: Messages = {
   'today.statTodayTag': '今日标签时间',
   'today.statCurrentTagTotal': '当前标签累计',
   'today.sessions': '会话',
-  'today.offline': '离线 — 恢复后将自动同步',
+
+  'sync.offline': '离线 · 显示已保存数据',
+  'sync.syncing': '同步中…',
 
   'tags.eyebrow': '标签',
   'tags.newTag': '新建标签',

@@ -1,6 +1,21 @@
 import type { Messages } from './en'
 
 const ko: Messages = {
+  "record.pending": "기록 동기화 대기",
+  "record.reviewRequired": "확인 필요",
+  "record.changed": "다른 기기에서 변경된 기록입니다. 목록을 새로고침한 후 다시 열어 주세요.",
+
+  "record.replaceWarning": "아래 기록이 삭제됩니다. 확인 후 덮어써 주세요.",
+  "record.refreshFailed": "저장됐지만 새로고침에 실패했습니다. 닫고 목록을 새로고침해 주세요.",
+  "record.saveUncertain": "저장을 확인하지 못했습니다. 연결과 기록 목록을 확인한 후 다시 시도해 주세요.",
+  "tags.favorites": "즐겨찾기",
+  "tags.search": "태그 검색",
+  "tags.more": "더 보기",
+  "logs.today": "오늘",
+  "logs.thisWeek": "이번 주",
+  "logs.thisMonth": "이번 달",
+  "timer.pending": "동기화 대기",
+
   'error.unexpected': '문제가 발생했습니다.',
   'common.cancel': '취소',
   'common.save': '저장',
@@ -30,7 +45,7 @@ const ko: Messages = {
   'landing.feature2Title': '정밀한 스톱워치',
   'landing.feature2Desc': '세션·일별·전체 누적 시간 — 항상 최신으로 유지됩니다.',
   'landing.feature3Title': '전체 기록',
-  'landing.feature3Desc': '모든 기록을 열람하고 수정하세요. 잃어버리는 건 없습니다.',
+  'landing.feature3Desc': '저장한 기록을 열람하고 수정할 수 있습니다.',
 
   'auth.email': '이메일',
   'auth.password': '비밀번호',
@@ -42,9 +57,17 @@ const ko: Messages = {
   'login.submit': '로그인',
   'login.or': '또는',
   'login.google': 'Google로 계속하기',
+  'login.apple': 'Apple로 계속하기',
+  'login.appleFail': 'Apple 로그인에 실패했습니다. 다시 시도해 주세요.',
   'login.noAccount': '계정이 없으신가요?',
   'login.registerLink': '회원가입',
   'login.errorInvalid': '이메일 또는 비밀번호가 올바르지 않습니다.',
+  'login.errorNetwork': "연결할 수 없습니다. 네트워크를 확인하고 다시 시도해 주세요.",
+  'login.errorRate': "시도 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+  'login.errorService': "지금 로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+  'register.success': "계정을 만들었습니다. 로그인하고 첫 기록을 시작해 보세요.",
+  'logs.startDayPolicy': "세션은 시작한 날에 모두 집계됩니다.",
+  'common.loadMore': "더 보기",
 
   'oauth.signingIn': '로그인 중...',
   'oauth.backToLogin': '로그인으로 돌아가기',
@@ -66,12 +89,14 @@ const ko: Messages = {
   'register.pwDigit': '숫자를 포함해야 합니다.',
   'register.fail': '회원가입에 실패했습니다. 다시 시도해주세요.',
 
+  "today.ready": "시작 대기",
+  "record.saved": "기록을 저장했습니다.",
   'today.recording': '기록 중',
   'today.selectTag': '태그를 선택하세요',
   'today.elapsed': '경과',
   'today.wakeLock': '화면 절전 방지 중',
   'today.wakeLockAria': '화면 절전 방지 활성',
-  'today.noTagPrompt': '위에서 태그를 선택하면 타이머가 시작됩니다',
+  "today.noTagPrompt": "태그를 선택한 뒤 집중 시작을 눌러 주세요.",
   'today.chooseTagCta': '태그 선택하기',
   'today.startCta': '집중 시작',
   'today.stopCta': '정지하고 저장',
@@ -81,7 +106,9 @@ const ko: Messages = {
   'today.statTodayTag': '오늘 태그 기록시간',
   'today.statCurrentTagTotal': '현재 태그 누적',
   'today.sessions': '세션',
-  'today.offline': '오프라인 — 복귀 후 자동 동기화됩니다',
+
+  'sync.offline': '오프라인 · 저장된 기록 표시 중',
+  'sync.syncing': '동기화 중…',
 
   'tags.eyebrow': '태그',
   'tags.newTag': '새 태그',

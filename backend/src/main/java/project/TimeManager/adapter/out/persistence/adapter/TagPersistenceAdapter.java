@@ -21,6 +21,7 @@ import project.TimeManager.domain.tag.model.Tag;
 import project.TimeManager.domain.tag.model.TimerState;
 
 import jakarta.persistence.EntityManager;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -29,6 +30,14 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class TagPersistenceAdapter implements LoadTagPort, SaveTagPort, LoadTagsByMemberPort, UpdateTagTimeBatchPort, LoadTagResultPort, SaveTagsOrderPort, ResetTagDailyTimesPort {
+
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager mutationEntityManager;
+
+    @Override
+    public void lockMember(Long memberId) {
+        mutationEntityManager.find(project.TimeManager.adapter.out.persistence.entity.MemberJpaEntity.class, memberId, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+    }
 
     private final TagJpaRepository tagJpaRepository;
     private final MemberJpaRepository memberJpaRepository;
@@ -113,6 +122,11 @@ public class TagPersistenceAdapter implements LoadTagPort, SaveTagPort, LoadTags
     public Optional<TagResult> loadTagResult(Long tagId) {
         return tagJpaRepository.findById(tagId)
                 .map(tagMapper::toResult);
+    }
+
+    @Override
+    public void rebuildDailyTotals(Long memberId, ZonedDateTime start, ZonedDateTime end) {
+        tagJpaRepository.rebuildDailyTotals(memberId, start, end);
     }
 
     @Override

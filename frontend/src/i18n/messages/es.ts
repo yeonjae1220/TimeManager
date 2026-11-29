@@ -1,6 +1,21 @@
 import type { Messages } from './en'
 
 const es: Messages = {
+  "record.pending": "Registros pendientes de sincronizar",
+  "record.reviewRequired": "Revisión necesaria",
+  "record.changed": "El registro cambió en otro dispositivo. Actualiza y vuelve a abrirlo.",
+
+  "record.replaceWarning": "Se eliminarán estos registros. Revísalos antes de reemplazar.",
+  "record.refreshFailed": "Guardado. Error al actualizar; cierra y actualiza la lista.",
+  "record.saveUncertain": "No se pudo confirmar. Revisa la conexión y los registros antes de reintentar.",
+  "tags.favorites": "Favoritos",
+  "tags.search": "Buscar etiquetas",
+  "tags.more": "Más acciones",
+  "logs.today": "Hoy",
+  "logs.thisWeek": "Esta semana",
+  "logs.thisMonth": "Este mes",
+  "timer.pending": "Sincronización pendiente",
+
   'error.unexpected': 'Algo salió mal.',
   'common.cancel': 'Cancelar',
   'common.save': 'Guardar',
@@ -30,7 +45,7 @@ const es: Messages = {
   'landing.feature2Title': 'Cronómetro preciso',
   'landing.feature2Desc': 'Totales por sesión, diarios y de por vida — siempre actualizados.',
   'landing.feature3Title': 'Historial completo',
-  'landing.feature3Desc': 'Consulta y edita cada registro. No se pierde nada.',
+  'landing.feature3Desc': 'Consulta y edita tus registros guardados.',
 
   'auth.email': 'Correo',
   'auth.password': 'Contraseña',
@@ -42,9 +57,17 @@ const es: Messages = {
   'login.submit': 'Iniciar sesión',
   'login.or': 'o',
   'login.google': 'Continuar con Google',
+  'login.apple': 'Continuar con Apple',
+  'login.appleFail': 'No se pudo iniciar sesión con Apple. Inténtalo de nuevo.',
   'login.noAccount': '¿No tienes una cuenta?',
   'login.registerLink': 'Regístrate',
   'login.errorInvalid': 'El correo o la contraseña son incorrectos.',
+  'login.errorNetwork': "No se pudo conectar. Comprueba la conexión y vuelve a intentarlo.",
+  'login.errorRate': "Demasiados intentos. Vuelve a intentarlo más tarde.",
+  'login.errorService': "No se puede iniciar sesión en este momento. Vuelve a intentarlo.",
+  'register.success': "Cuenta creada. Inicia sesión para empezar a registrar.",
+  'logs.startDayPolicy': "Las sesiones se contabilizan en el día en que empiezan.",
+  'common.loadMore': "Cargar más",
 
   'oauth.signingIn': 'Iniciando sesión...',
   'oauth.backToLogin': 'Volver al inicio de sesión',
@@ -66,12 +89,14 @@ const es: Messages = {
   'register.pwDigit': 'Debe incluir un número.',
   'register.fail': 'Error al registrarse. Inténtalo de nuevo.',
 
+  "today.ready": "Listo",
+  "record.saved": "Registro guardado.",
   'today.recording': 'grabando',
   'today.selectTag': 'Selecciona una etiqueta',
   'today.elapsed': 'transcurrido',
   'today.wakeLock': 'Pantalla activa',
   'today.wakeLockAria': 'Bloqueo de pantalla activo',
-  'today.noTagPrompt': 'Selecciona una etiqueta arriba para iniciar el cronómetro',
+  "today.noTagPrompt": "Selecciona una etiqueta y pulsa Iniciar enfoque.",
   'today.chooseTagCta': 'Elegir etiqueta',
   'today.startCta': 'Iniciar enfoque',
   'today.stopCta': 'Detener y guardar',
@@ -81,7 +106,9 @@ const es: Messages = {
   'today.statTodayTag': 'Tiempo de etiqueta hoy',
   'today.statCurrentTagTotal': 'Total de etiqueta actual',
   'today.sessions': 'Sesiones',
-  'today.offline': 'Sin conexión — se sincronizará automáticamente al volver',
+
+  'sync.offline': 'Sin conexión · datos guardados',
+  'sync.syncing': 'Sincronizando…',
 
   'tags.eyebrow': 'etiquetas',
   'tags.newTag': 'Nueva etiqueta',

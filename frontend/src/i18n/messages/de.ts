@@ -1,6 +1,21 @@
 import type { Messages } from './en'
 
 const de: Messages = {
+  "record.pending": "Einträge warten auf Synchronisierung",
+  "record.reviewRequired": "Prüfung erforderlich",
+  "record.changed": "Dieser Eintrag wurde auf einem anderen Gerät geändert. Neu laden und erneut öffnen.",
+
+  "record.replaceWarning": "Diese Einträge werden gelöscht. Vor dem Ersetzen prüfen.",
+  "record.refreshFailed": "Gespeichert. Aktualisierung fehlgeschlagen; schließen und neu laden.",
+  "record.saveUncertain": "Speichern nicht bestätigt. Verbindung und Einträge vor erneutem Versuch prüfen.",
+  "tags.favorites": "Favoriten",
+  "tags.search": "Tags suchen",
+  "tags.more": "Weitere Aktionen",
+  "logs.today": "Heute",
+  "logs.thisWeek": "Diese Woche",
+  "logs.thisMonth": "Dieser Monat",
+  "timer.pending": "Synchronisierung ausstehend",
+
   'error.unexpected': 'Etwas ist schiefgelaufen.',
   'common.cancel': 'Abbrechen',
   'common.save': 'Speichern',
@@ -30,7 +45,7 @@ const de: Messages = {
   'landing.feature2Title': 'Präzise Stoppuhr',
   'landing.feature2Desc': 'Summen pro Sitzung, täglich und insgesamt — immer aktuell.',
   'landing.feature3Title': 'Vollständige Historie',
-  'landing.feature3Desc': 'Durchsuchen und bearbeiten Sie jeden Eintrag. Nichts geht verloren.',
+  'landing.feature3Desc': 'Gespeicherte Einträge ansehen und bearbeiten.',
 
   'auth.email': 'E-Mail',
   'auth.password': 'Passwort',
@@ -42,9 +57,17 @@ const de: Messages = {
   'login.submit': 'Anmelden',
   'login.or': 'oder',
   'login.google': 'Mit Google fortfahren',
+  'login.apple': 'Mit Apple fortfahren',
+  'login.appleFail': 'Anmeldung mit Apple fehlgeschlagen. Bitte versuche es erneut.',
   'login.noAccount': 'Noch kein Konto?',
   'login.registerLink': 'Registrieren',
   'login.errorInvalid': 'E-Mail oder Passwort ist falsch.',
+  'login.errorNetwork': "Verbindung fehlgeschlagen. Prüfe sie und versuche es erneut.",
+  'login.errorRate': "Zu viele Versuche. Versuche es später erneut.",
+  'login.errorService': "Die Anmeldung ist vorübergehend nicht verfügbar. Versuche es erneut.",
+  'register.success': "Konto erstellt. Melde dich an, um mit der Erfassung zu beginnen.",
+  'logs.startDayPolicy': "Sitzungen zählen zu dem Tag, an dem sie begonnen haben.",
+  'common.loadMore': "Mehr laden",
 
   'oauth.signingIn': 'Anmeldung...',
   'oauth.backToLogin': 'Zurück zur Anmeldung',
@@ -66,12 +89,14 @@ const de: Messages = {
   'register.pwDigit': 'Muss eine Zahl enthalten.',
   'register.fail': 'Registrierung fehlgeschlagen. Bitte versuchen Sie es erneut.',
 
+  "today.ready": "Bereit",
+  "record.saved": "Eintrag gespeichert.",
   'today.recording': 'Aufnahme',
   'today.selectTag': 'Tag auswählen',
   'today.elapsed': 'verstrichen',
   'today.wakeLock': 'Bildschirm bleibt an',
   'today.wakeLockAria': 'Bildschirmsperre aktiv',
-  'today.noTagPrompt': 'Wählen Sie oben einen Tag, um die Stoppuhr zu starten',
+  "today.noTagPrompt": "Wähle ein Tag und tippe auf Fokus starten.",
   'today.chooseTagCta': 'Tag auswählen',
   'today.startCta': 'Fokus starten',
   'today.stopCta': 'Stoppen und speichern',
@@ -81,7 +106,9 @@ const de: Messages = {
   'today.statTodayTag': 'Heutige Tag-Zeit',
   'today.statCurrentTagTotal': 'Aktueller Tag gesamt',
   'today.sessions': 'Sitzungen',
-  'today.offline': 'Offline — wird bei Rückkehr automatisch synchronisiert',
+
+  'sync.offline': 'Offline · gespeicherte Daten',
+  'sync.syncing': 'Synchronisiere…',
 
   'tags.eyebrow': 'Tags',
   'tags.newTag': 'Neuer Tag',

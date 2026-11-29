@@ -10,7 +10,7 @@ import { useState } from 'react'
 const push = vi.fn()
 const replace = vi.fn()
 vi.mock('next/navigation', () => ({
-  useParams: () => ({ id: '1' }),
+  usePathname: () => mockPathname,
   useRouter: () => ({ push, replace, back: vi.fn() }),
   useSearchParams: () => new URLSearchParams(mockSearch),
 }))
@@ -53,7 +53,7 @@ vi.mock('@/store/tagStore', () => ({
   ),
 }))
 
-vi.mock('@/utils/timerPersistence', () => ({ peekTimerState: () => null }))
+vi.mock('@/utils/timerPersistence', () => ({ peekTimerState: () => null, peekPendingTimerOperations: () => [] }))
 
 // URL별로 응답을 다르게 줄 수 있도록 실제 axios 유사 인터페이스만 흉내낸 얇은 mock.
 // 기본은 항상 totalSeconds:0 — 개별 테스트가 필요하면 apiGet.mockImplementationOnce 등으로 덮어쓴다.
@@ -183,11 +183,12 @@ import TodayView from './TodayView'
 const getApiClientGet = () => apiGet
 
 let mockSearch = ''
+let mockPathname = '/members/1/today'
 
 function renderToday() {
   return render(
     <I18nProvider initialLanguage="ko">
-      <TodayView />
+      <TodayView memberId={1} />
     </I18nProvider>,
   )
 }
@@ -201,6 +202,7 @@ function deferred<T>() {
 
 beforeEach(() => {
   mockSearch = ''
+  mockPathname = '/members/1/today'
   mockLoadedTagPresets.clear()
   autoConfirm = true
   pendingConfirm = null
@@ -230,6 +232,22 @@ afterEach(() => {
 })
 
 describe('TodayView — 태그 탭 시작 버튼(autostart) 오케스트레이션', () => {
+  it('shows ready until explicitly started, then returns to ready after stopping', async () => {
+    mockSearch = 'tagId=42'
+    renderToday()
+    await screen.findByRole('button', { name: '집중 시작' })
+    expect(screen.getByText('시작 대기')).toBeTruthy()
+    expect(screen.queryByText('기록 중')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '집중 시작' }))
+    await screen.findByText('기록 중')
+    fireEvent.click(screen.getByRole('button', { name: '정지하고 저장' }))
+    await screen.findByText('시작 대기')
+  })
+
+  it('explains that tag selection is followed by an explicit start', () => {
+    renderToday()
+    expect(screen.getByText('태그를 선택한 뒤 집중 시작을 눌러 주세요.')).toBeTruthy()
+  })
   it('[회귀] ?tagId=X&autostart=1 로 도착하면 태그가 로드된 뒤 정확히 한 번 시작한다', async () => {
     mockSearch = 'tagId=42&autostart=1'
     mockLoadedTagPresets.set(42, { name: '독서', isRunning: false })
@@ -268,6 +286,17 @@ describe('TodayView — 태그 탭 시작 버튼(autostart) 오케스트레이�
     renderToday()
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/members/1/today?tagId=42'))
+  })
+
+  it('[회귀] /today(앱 시작 화면)에서 autostart 를 소비하면 /today 에 머문다', async () => {
+    // 회원 경로로 바꿔 치우면 같은 화면이 다른 경로로 다시 열려 타이머 화면이 remount 된다.
+    mockPathname = '/today'
+    mockSearch = 'tagId=42&autostart=1'
+    mockLoadedTagPresets.set(42, { name: '독서', isRunning: false })
+
+    renderToday()
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/today?tagId=42'))
   })
 
   it('[회귀] 이미 실행 중인 태그를 autostart로 열면 다시 시작하지 않는다', async () => {

@@ -2,6 +2,21 @@
 // 다른 언어 파일은 Record<MessageKey, string>으로 강제되어 키 누락 시 빌드 실패.
 // 결정 배경: docs/adr/0001-i18n-custom-vs-library.md
 const en = {
+  "record.pending": "Records waiting to sync",
+  "record.reviewRequired": "Review required",
+  "record.changed": "This record changed on another device. Refresh and reopen it.",
+
+  "record.replaceWarning": "The following records will be deleted. Review them before replacing.",
+  "record.refreshFailed": "Saved. Refresh failed; close and refresh the list.",
+  "record.saveUncertain": "Save could not be confirmed. Check your connection and records before retrying.",
+  "tags.favorites": "Favorites",
+  "tags.search": "Search tags",
+  "tags.more": "More actions",
+  "logs.today": "Today",
+  "logs.thisWeek": "This week",
+  "logs.thisMonth": "This month",
+  "timer.pending": "Sync pending",
+
   // common
   'error.unexpected': 'Something went wrong.',
   'common.cancel': 'Cancel',
@@ -34,7 +49,7 @@ const en = {
   'landing.feature2Title': 'Precise stopwatch',
   'landing.feature2Desc': 'Session, daily, and lifetime totals — always up to date.',
   'landing.feature3Title': 'Full history',
-  'landing.feature3Desc': 'Browse and edit every record. Nothing is lost.',
+  'landing.feature3Desc': 'Browse and edit your saved sessions.',
 
   // auth shared
   'auth.email': 'Email',
@@ -48,9 +63,17 @@ const en = {
   'login.submit': 'Sign in',
   'login.or': 'or',
   'login.google': 'Continue with Google',
+  'login.apple': 'Continue with Apple',
+  'login.appleFail': 'Apple sign-in failed. Please try again.',
   'login.noAccount': "Don't have an account?",
   'login.registerLink': 'Register',
   'login.errorInvalid': 'Email or password is incorrect.',
+  'login.errorNetwork': "Connection failed. Check your connection and try again.",
+  'login.errorRate': "Too many attempts. Try again later.",
+  'login.errorService': "Sign-in is temporarily unavailable. Try again.",
+  'register.success': "Account created. Sign in to start recording.",
+  'logs.startDayPolicy': "Sessions count toward the day they started.",
+  'common.loadMore': "Load more",
 
   // oauth callback
   'oauth.signingIn': 'Signing in...',
@@ -75,12 +98,14 @@ const en = {
   'register.fail': 'Registration failed. Please try again.',
 
   // today
+  "today.ready": "Ready",
+  "record.saved": "Record saved.",
   'today.recording': 'recording',
   'today.selectTag': 'Select a tag',
   'today.elapsed': 'elapsed',
   'today.wakeLock': 'Screen stays awake',
   'today.wakeLockAria': 'Screen wake lock active',
-  'today.noTagPrompt': 'Select a tag above to start the timer',
+  "today.noTagPrompt": "Select a tag, then tap Start focus.",
   'today.chooseTagCta': 'Choose a tag',
   'today.startCta': 'Start focus',
   'today.stopCta': 'Stop and save',
@@ -90,7 +115,9 @@ const en = {
   'today.statTodayTag': "Today's tag time",
   'today.statCurrentTagTotal': 'Current tag total',
   'today.sessions': 'Sessions',
-  'today.offline': 'Offline — will sync automatically when back online',
+
+  'sync.offline': 'Offline · showing saved data',
+  'sync.syncing': 'Syncing…',
 
   // tags
   'tags.eyebrow': 'tags',

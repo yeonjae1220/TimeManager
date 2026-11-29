@@ -1,7 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { useDailyResetHour } from '@/hooks/useDailyResetHour'
+import { useAuthStore } from '@/store/authStore'
 import AppShell from '@/components/layout/AppShell'
 import EditRecordModal from '@/components/EditRecordModal'
 import AddRecordModal from '@/components/AddRecordModal'
@@ -10,6 +12,8 @@ import apiClient from '@/utils/apiClient'
 import DayOffsetBadge from '@/components/DayOffsetBadge'
 import { useI18n } from '@/i18n/I18nProvider'
 import type { MessageKey } from '@/i18n/messages/index'
+
+const PAGE_SIZE = 50
 
 interface Record {
   id: number
@@ -67,7 +71,11 @@ function UndoToast({ onUndo, onDismiss }: UndoToastProps) {
 
 export default function RecordListView() {
   const params = useParams()
+  const authMemberId = useAuthStore((s) => s.memberId)
+  const { timezone, resetHour } = useDailyResetHour(authMemberId)
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const savedParam = searchParams?.get('saved') === '1'
   const { t, language } = useI18n()
   const tagId = Number(params?.id)
   const tagTree = useTagStore((s) => s.tagTree)
@@ -75,6 +83,11 @@ export default function RecordListView() {
 
   const [tag, setTag] = useState<Tag | null>(null)
   const [records, setRecords] = useState<Record[]>([])
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false)
+  const moreInFlight = useRef(false)
+  const pageVersion = useRef(0)
   const [loading, setLoading] = useState(true)
   // 최초 로드에서만 페이지 본문 스피너를 보여준다 — pull-to-refresh 로 다시
   // 불러올 때는 PullToRefresh 자체 인디케이터가 이미 그 역할을 하므로, 여기서도
@@ -86,6 +99,14 @@ export default function RecordListView() {
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null)
   const [editingRecord, setEditingRecord] = useState<Record | null>(null)
   const [showAdd, setShowAdd] = useState(false)
+  const [savedNotice, setSavedNotice] = useState(false)
+
+  useEffect(() => {
+    if (!savedParam) return
+    setSavedNotice(true)
+    // Consume the notice so a later reload does not announce another save.
+    router.replace(`/records/${tagId}`, { scroll: false })
+  }, [savedParam, tagId, router])
 
   // Undo state
   const [undoVisible, setUndoVisible] = useState(false)
@@ -93,24 +114,64 @@ export default function RecordListView() {
 
   const fetchRecords = useCallback(async () => {
     if (!tagId) return
+    const version = ++pageVersion.current
     setLoading(true)
+    setLoadMoreFailed(false)
     try {
       const [tagRes, recRes] = await Promise.all([
         apiClient.get<Tag>(`/api/v1/tags/${tagId}`),
-        apiClient.get<Record[]>(`/api/v1/records?tagId=${tagId}`),
+        apiClient.get<Record[]>(`/api/v1/records?tagId=${tagId}&limit=${PAGE_SIZE + 1}`),
       ])
+      if (version !== pageVersion.current) return false
       setTag(tagRes.data)
-      setRecords(recRes.data)
+      const paged = recRes.headers?.['x-record-page'] === '1'
+      setRecords(paged ? recRes.data.slice(0, PAGE_SIZE) : recRes.data)
+      setHasMore(paged && recRes.data.length > PAGE_SIZE)
       setErrorKey(null)
+      return true
     } catch {
-      setErrorKey('records.loadFail')
+      if (version === pageVersion.current) setErrorKey('records.loadFail')
+      return false
     } finally {
-      setLoading(false)
-      setHasLoadedOnce(true)
+      if (version === pageVersion.current) {
+        setLoading(false)
+        setHasLoadedOnce(true)
+      }
     }
   }, [tagId])
 
-  useEffect(() => { fetchRecords() }, [fetchRecords])
+  async function loadMore() {
+    const last = records.at(-1)
+    if (!last || moreInFlight.current || !hasMore) return
+    moreInFlight.current = true
+    const version = pageVersion.current
+    setLoadingMore(true)
+    setLoadMoreFailed(false)
+    try {
+      const { data } = await apiClient.get<Record[]>(
+        `/api/v1/records?tagId=${tagId}&limit=${PAGE_SIZE + 1}&before=${encodeURIComponent(last.startTime)}&beforeId=${last.id}`,
+      )
+      if (version !== pageVersion.current) return
+      setHasMore(data.length > PAGE_SIZE)
+      setRecords((previous) => [...previous, ...data.slice(0, PAGE_SIZE)])
+    } catch {
+      if (version === pageVersion.current) setLoadMoreFailed(true)
+    } finally {
+      moreInFlight.current = false
+      setLoadingMore(false)
+    }
+  }
+
+  async function handleSaved(savedTagId: number) {
+    if (savedTagId !== tagId) {
+      router.push(`/records/${savedTagId}?saved=1`)
+      return
+    }
+    if (!await fetchRecords()) throw new Error('Record refresh failed')
+    setSavedNotice(true)
+  }
+
+  useEffect(() => { fetchRecords(); window.addEventListener('records-changed', fetchRecords); return () => window.removeEventListener('records-changed', fetchRecords) }, [fetchRecords])
 
   // Load tagTree for modals
   useEffect(() => {
@@ -181,7 +242,7 @@ export default function RecordListView() {
               {tag?.name ?? t('records.title')}
             </h1>
             <button
-              onClick={() => setShowAdd(true)}
+              disabled={resetHour === null} onClick={() => { setSavedNotice(false); setShowAdd(true) }}
               style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '5px 10px', color: 'var(--text-2)', fontFamily: 'var(--font-mono)', fontSize: 11, cursor: 'pointer' }}
             >
               <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
@@ -193,6 +254,7 @@ export default function RecordListView() {
 
           {loading && !hasLoadedOnce && <div className="spinner" style={{ margin: '40px auto' }} />}
           {errorKey && <p className="mono" style={{ fontSize: 11, color: 'var(--danger)' }}>{t(errorKey)}</p>}
+          {savedNotice && !errorKey && <p role="status" className="mono" style={{ fontSize: 12, color: 'var(--accent)', marginBottom: 12 }}>{t('record.saved')}</p>}
           {!loading && records.length === 0 && (
             <p style={{ fontSize: 13, color: 'var(--text-3)' }}>{t('records.empty')}</p>
           )}
@@ -209,26 +271,27 @@ export default function RecordListView() {
                 key={record.id}
                 style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 0', borderBottom: '1px solid var(--border-subtle)' }}
               >
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                     <span className="mono" style={{ fontSize: 13 }}>{formatTime(record.totalTime)}</span>
                     <span className="mono" style={{ fontSize: 11, color: 'var(--text-3)' }}>
-                      {start.toLocaleDateString(language)}
+                      {start.toLocaleDateString(language, { timeZone: timezone })}
                     </span>
                   </div>
-                  <div style={{ display: 'flex', gap: 8, fontSize: 11, color: 'var(--text-3)' }}>
-                    <span className="mono">{start.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' })}</span>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 11, color: 'var(--text-3)' }}>
+                    <span className="mono">{start.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit', timeZone: timezone })}</span>
                     <span>→</span>
                     <span className="mono">
-                      {end.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' })}
-                      <DayOffsetBadge start={start} end={end} language={language} />
+                      {end.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit', timeZone: timezone })}
+                      <DayOffsetBadge start={start} end={end} language={language} timezone={timezone} />
                     </span>
                   </div>
                 </div>
                 {/* Edit */}
                 <button
-                  onClick={() => setEditingRecord(record)}
-                  style={{ display: 'flex', alignItems: 'center', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)', padding: '4px 6px', flexShrink: 0 }}
+                  aria-label={t('editRecord.title')}
+                  onClick={() => { setSavedNotice(false); setEditingRecord(record) }}
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, minHeight: 44, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)', padding: '4px 6px', flexShrink: 0 }}
                 >
                   <svg width="13" height="13" viewBox="0 0 12 12" fill="none">
                     <path d="M8.5 1.5l2 2-7 7H1.5v-2l7-7z" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round"/>
@@ -236,8 +299,9 @@ export default function RecordListView() {
                 </button>
                 {/* Delete */}
                 <button
+                  aria-label={t('common.delete')}
                   onClick={() => handleDelete(record, idx)}
-                  style={{ display: 'flex', alignItems: 'center', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)', padding: '4px 6px', flexShrink: 0 }}
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, minHeight: 44, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)', padding: '4px 6px', flexShrink: 0 }}
                 >
                   <svg width="13" height="13" viewBox="0 0 12 12" fill="none">
                     <path d="M2 3h8M5 3V2h2v1M4 3v6M8 3v6M3 3l.5 7h5l.5-7" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round"/>
@@ -246,6 +310,10 @@ export default function RecordListView() {
               </div>
               )
             })}
+            {loadMoreFailed && <p role="alert">{t('records.loadFail')}</p>}
+            {hasMore && <button disabled={loading || loadingMore} onClick={() => void loadMore()}>
+              {loadingMore ? '…' : t('common.loadMore')}
+            </button>}
           </div>
         </div>
       </div>
@@ -253,19 +321,21 @@ export default function RecordListView() {
       {editingRecord && (
         <EditRecordModal
           record={editingRecord}
+          timezone={timezone}
           tagTree={tagTree}
           currentTagId={tagId}
           onClose={() => setEditingRecord(null)}
-          onSaved={fetchRecords}
+          onSaved={handleSaved}
         />
       )}
 
       {showAdd && (
         <AddRecordModal
+          timezone={timezone}
           tagTree={tagTree}
           defaultTagId={tagId}
           onClose={() => setShowAdd(false)}
-          onSaved={fetchRecords}
+          onSaved={handleSaved}
         />
       )}
 
