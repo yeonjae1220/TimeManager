@@ -1,0 +1,8 @@
+<!doctype html>
+<!--
+  자리표시자 — 서빙되지 않는다. capacitor.config.ts 의 server.appStartPath('/today') 때문에
+  iOS Capacitor 가 시작 전에 webDir/today 의 존재를 검사하고, 없으면 exit(1) 한다
+  (CAPBridgeViewController.loadWebView). 실제 화면은 server.url + /today 에서 온다.
+  appStartPath 를 바꾸면 이 경로도 옮길 것 — src/native/appStartPath.test.ts 가 잡는다.
+-->
+<html lang="en"><head><meta charset="utf-8"><title>TimeManager</title></head><body></body></html>
