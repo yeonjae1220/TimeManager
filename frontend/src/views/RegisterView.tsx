@@ -42,7 +42,7 @@ export default function RegisterView() {
   return (
     <div className="page auth-page">
       <div className="topbar">
-        <span className="topbar-brand">timemgr</span>
+        <span className="topbar-brand">timebranch</span>
       </div>
 
       <div className="auth-body">

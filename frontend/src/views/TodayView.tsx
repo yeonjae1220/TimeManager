@@ -322,7 +322,7 @@ export default function TodayView({ memberId }: { memberId: number }) {
     <AppShell selectedTagId={tag?.id} isRunning={sw.isRunning} onRefresh={refreshToday}>
       <div className="page today-page" style={{ position: 'relative' }}>
         <div className="topbar">
-          <span className="topbar-brand">timemgr</span>
+          <span className="topbar-brand">timebranch</span>
           <span className="mono" style={{ fontSize: 11, color: 'var(--text-2)' }}>{todayLabel(language)}</span>
         </div>
 

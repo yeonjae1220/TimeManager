@@ -400,7 +400,7 @@ export default function TagListView() {
     <AppShell onRefresh={refreshTags}>
       <div className="page">
         <div className="topbar">
-          <span className="topbar-brand">timemgr</span>
+          <span className="topbar-brand">timebranch</span>
         </div>
 
         <div style={{ padding: '24px 0' }}>
