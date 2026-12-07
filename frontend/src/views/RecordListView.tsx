@@ -221,7 +221,7 @@ export default function RecordListView() {
     <AppShell onRefresh={fetchRecords}>
       <div className="page">
         <div className="topbar">
-          <span className="topbar-brand">timemgr</span>
+          <span className="topbar-brand">timebranch</span>
           <button
             onClick={() => router.back()}
             style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', color: 'var(--text-2)', fontFamily: 'var(--font-mono)', fontSize: 11, cursor: 'pointer', padding: '12px 8px', margin: '-12px -8px', minHeight: 44 }}

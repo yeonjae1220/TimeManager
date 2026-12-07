@@ -10,7 +10,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
 // 원격 문서를 가로채 주는지에 달려 있다. Phase 1의 go/no-go 게이트로 실측 검증할 것.
 const config: CapacitorConfig = {
   appId: 'com.mungji.timemanager',
-  appName: 'TimeManager',
+  appName: 'TimeBranch',
   // Hybrid에서는 실제로 서빙되지 않지만 Capacitor가 존재를 요구한다.
   webDir: 'capacitor-shell',
   server: {

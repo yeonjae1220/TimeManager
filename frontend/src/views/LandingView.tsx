@@ -88,7 +88,7 @@ export default function LandingView() {
         {t('landing.skipToContent')}
       </a>
       <header className="topbar">
-        <span className="topbar-brand">timemgr</span>
+        <span className="topbar-brand">timebranch</span>
         <nav className="topbar-actions" aria-label={t('landing.navAria')} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <ThemeToggle />
           <UiLanguageSwitcher />
@@ -140,7 +140,7 @@ export default function LandingView() {
         </div>
 
         <footer style={{ marginTop: 40, display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span className="mono" style={{ fontSize: 10, color: 'var(--text-3)' }}>timemgr · v0.1</span>
+          <span className="mono" style={{ fontSize: 10, color: 'var(--text-3)' }}>timebranch · v0.1</span>
           <a href="/privacy" className="mono" style={{ fontSize: 10, color: 'var(--text-3)', textDecoration: 'none' }}>
             {t('common.privacyPolicy')}
           </a>

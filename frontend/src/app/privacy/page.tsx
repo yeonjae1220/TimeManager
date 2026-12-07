@@ -25,7 +25,7 @@ const DELETION_GRACE_DAYS = 30
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: 'How TimeManager collects, uses, and deletes your data.',
+  description: 'How TimeBranch collects, uses, and deletes your data.',
 }
 
 function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
   return (
     <main style={{ maxWidth: 680, margin: '0 auto', padding: '40px 20px 80px' }}>
       <Link href="/" className="mono" style={{ fontSize: 11, color: 'var(--text-3)', letterSpacing: '0.18em', textTransform: 'uppercase', textDecoration: 'none' }}>
-        timemgr
+        timebranch
       </Link>
 
       <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--text)', margin: '24px 0 6px' }}>

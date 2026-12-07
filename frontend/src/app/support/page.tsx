@@ -13,7 +13,7 @@ import { CONTACT_EMAIL } from '../legal'
 
 export const metadata: Metadata = {
   title: 'Support',
-  description: 'Get help with TimeManager or delete your account.',
+  description: 'Get help with TimeBranch or delete your account.',
 }
 
 const linkStyle = { color: 'var(--accent)' } as const
@@ -31,7 +31,7 @@ export default function SupportPage() {
   return (
     <main style={{ maxWidth: 680, margin: '0 auto', padding: '40px 20px 80px' }}>
       <Link href="/" className="mono" style={{ fontSize: 11, color: 'var(--text-3)', letterSpacing: '0.18em', textTransform: 'uppercase', textDecoration: 'none' }}>
-        timemgr
+        timebranch
       </Link>
 
       <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--text)', margin: '24px 0 6px' }}>

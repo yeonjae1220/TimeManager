@@ -29,8 +29,8 @@ const themeScript = `
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: 'timemgr',
-    template: '%s | timemgr',
+    default: 'TimeBranch',
+    template: '%s | TimeBranch',
   },
   description: 'A time tracking app — capture every moment with a per-tag stopwatch.',
   keywords: ['time tracking', 'stopwatch', 'productivity', 'time management'],
@@ -38,8 +38,8 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: BASE_URL,
-    siteName: 'timemgr',
-    title: 'timemgr — Every second accounted for.',
+    siteName: 'TimeBranch',
+    title: 'TimeBranch — Every second accounted for.',
     description: 'A time tracking app — capture every moment with a per-tag stopwatch.',
   },
   robots: { index: true, follow: true },
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'timemgr',
+    title: 'TimeBranch',
   },
   icons: {
     icon: [

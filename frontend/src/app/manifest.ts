@@ -6,8 +6,8 @@ export const dynamic = 'force-static'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'TimeManager',
-    short_name: 'timemgr',
+    name: 'TimeBranch',
+    short_name: 'TimeBranch',
     description: 'A time tracking app — capture every moment with a per-tag stopwatch.',
     // 홈 화면 앱은 랜딩(/)을 거치지 않고 타이머 화면으로 바로 연다 — 랜딩에서 다시
     // /members/{id}/today 로 이동하면 서버 왕복이 하나 더 붙어 콜드 스타트마다 스켈레톤이

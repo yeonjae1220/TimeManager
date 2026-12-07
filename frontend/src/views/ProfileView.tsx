@@ -122,7 +122,7 @@ export default function ProfileView() {
     <AppShell onRefresh={loadProfile}>
       <div className="page">
         <div className="topbar">
-          <span className="topbar-brand">timemgr</span>
+          <span className="topbar-brand">timebranch</span>
         </div>
 
         <div style={{ padding: '32px 0', display: 'flex', flexDirection: 'column', gap: 32 }}>

@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 /* =====================================================================
-   TimeManager — Service Worker (serwist)
+   TimeBranch — Service Worker (serwist)
    Phase 1 : 앱 쉘 precache + API NetworkFirst 캐싱
    Phase 2 : Background Sync (record CRUD)
    Phase 3 : Push 알림 수신
@@ -145,7 +145,7 @@ self.addEventListener('push', (event) => {
     // malformed JSON payload — 기본값으로 알림 표시
   }
 
-  const title = data.title || 'TimeManager'
+  const title = data.title || 'TimeBranch'
   const options: NotificationOptions = {
     body: data.body || '',
     icon: '/icons/icon-192.png',
